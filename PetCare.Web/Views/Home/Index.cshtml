@@ -2,28 +2,41 @@
     ViewData["Title"] = "Начало";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-4">PetCare – Ветеринарна клиника</h1>
-    <p class="lead">
-        Записване на часове за преглед и медицинска история за домашни любимци.
+<section class="petcare-home">
+    <h1 class="petcare-home-title">PetCare – Ветеринарна клиника</h1>
+    <p class="petcare-home-description">
+        Запазете час за преглед и прегледайте медицинската история на своя любимец.
     </p>
 
-    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-primary">
-        Виж ветеринарите
-    </a>
-
-    @if (User.IsInRole("User"))
-    {
-        <a asp-controller="MyAppointments" asp-action="Index" class="btn btn-outline-primary">
-            Моите часове
+    <div class="petcare-home-actions">
+        <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-primary">
+            Виж ветеринарите
         </a>
-    }
 
-    @if (User.IsInRole("Administrator"))
-    {
-        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
-           class="btn btn-outline-primary">
-            Администрация
-        </a>
-    }
-</div>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">
+                Вход
+            </a>
+        }
+
+        @if (User.IsInRole("User"))
+        {
+            <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary">
+                Моите любимци
+            </a>
+
+            <a asp-controller="MyAppointments" asp-action="Index" class="btn btn-outline-primary">
+                Моите часове
+            </a>
+        }
+
+        @if (User.IsInRole("Administrator"))
+        {
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+               class="btn btn-outline-primary">
+                Администрация
+            </a>
+        }
+    </div>
+</section>

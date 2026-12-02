@@ -29,3 +29,29 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+.petcare-home {
+    margin-block: 2rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    border: 1px solid #d5e5e0;
+    border-radius: 1rem;
+    background-color: #edf7f3;
+    color: #173c34;
+}
+
+.petcare-home-title {
+    margin-bottom: 1rem;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 700;
+}
+
+.petcare-home-description {
+    max-width: 42rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.125rem;
+}
+
+.petcare-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
