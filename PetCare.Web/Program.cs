@@ -22,7 +22,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/AccessDenied";
+    options.AccessDeniedPath = "/Errors/403";
 });
 
 var app = builder.Build();
@@ -52,9 +52,11 @@ using (var scope = app.Services.CreateScope())
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Errors/500");
     app.UseHsts();
 }
+
+app.UseStatusCodePagesWithReExecute("/Errors/{0}");
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -62,12 +64,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-
-app.MapGet("/AccessDenied", () =>
-    Results.Text(
-        "Нямате достъп до тази страница.",
-        contentType: "text/plain; charset=utf-8",
-        statusCode: StatusCodes.Status403Forbidden));
 
 app.MapControllerRoute(
     name: "areas",
