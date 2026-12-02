@@ -24,13 +24,14 @@
 else
 {
     <div class="table-responsive">
-        <table class="table">
+        <table class="table align-middle">
             <thead>
                 <tr>
                     <th scope="col">Име</th>
                     <th scope="col">Вид</th>
                     <th scope="col">Порода</th>
                     <th scope="col">Дата на раждане</th>
+                    <th scope="col">Действие</th>
                 </tr>
             </thead>
             <tbody>
@@ -41,6 +42,12 @@ else
                         <td>@pet.Species</td>
                         <td>@(pet.Breed ?? "Непосочена")</td>
                         <td>@(pet.BirthDate?.ToString("dd.MM.yyyy") ?? "Непосочена")</td>
+                        <td>
+                            <a asp-controller="MedicalHistory" asp-action="Index"
+                               asp-route-id="@pet.Id" class="btn btn-outline-primary btn-sm">
+                                Медицинска история
+                            </a>
+                        </td>
                     </tr>
                 }
             </tbody>

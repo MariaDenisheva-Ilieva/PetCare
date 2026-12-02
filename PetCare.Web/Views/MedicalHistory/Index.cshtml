@@ -1,0 +1,64 @@
+﻿@model PetCare.Web.Models.PetMedicalHistoryViewModel
+
+@{
+    ViewData["Title"] = "Медицинска история";
+    var clinicTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
+}
+
+<h1>Медицинска история</h1>
+<p>Домашен любимец: <strong>@Model.PetName</strong></p>
+
+<p>
+    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-secondary">
+        Назад към моите любимци
+    </a>
+</p>
+
+@if (Model.Records.Count == 0)
+{
+    <p>За този любимец все още няма медицински записи.</p>
+}
+else
+{
+    @foreach (var record in Model.Records)
+    {
+        var visitStart = TimeZoneInfo.ConvertTime(
+            record.Appointment.StartsAt, clinicTimeZone);
+        var veterinarian = record.Appointment.Veterinarian;
+
+        <article class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">Преглед на @visitStart.ToString("dd.MM.yyyy HH:mm")</h2>
+                <p><strong>Ветеринар:</strong> @veterinarian.FirstName @veterinarian.LastName</p>
+                <p><strong>Диагноза:</strong> @record.Diagnosis</p>
+
+                @if (!string.IsNullOrWhiteSpace(record.Notes))
+                {
+                    <p><strong>Бележки:</strong> @record.Notes</p>
+                }
+
+                <h3 class="h6">Лечения</h3>
+
+                @if (record.Treatments.Count == 0)
+                {
+                    <p class="mb-0">Няма добавени лечения.</p>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var treatment in record.Treatments)
+                        {
+                            <li>
+                                <strong>@treatment.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(treatment.Instructions))
+                                {
+                                    <div>@treatment.Instructions</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </article>
+    }
+}
