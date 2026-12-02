@@ -6,6 +6,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PetCare.Data;
 using PetCare.Data.Entities;
+using PetCare.Services;
 using PetCare.Web.Models;
 
 namespace PetCare.Web.Controllers;
@@ -13,9 +14,6 @@ namespace PetCare.Web.Controllers;
 [Authorize(Roles = "User")]
 public class AppointmentsController : Controller
 {
-    private static readonly TimeZoneInfo ClinicTimeZone =
-        TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
-
     private readonly PetCareDbContext dbContext;
     private readonly UserManager<IdentityUser> userManager;
 
@@ -78,29 +76,14 @@ public class AppointmentsController : Controller
 
         if (model.LocalStart is DateTime selectedStart)
         {
-            var localStart = DateTime.SpecifyKind(selectedStart, DateTimeKind.Unspecified);
+            var validation = AppointmentTimeRules.Validate(
+                selectedStart, DateTimeOffset.UtcNow);
 
-            if (localStart.TimeOfDay.Ticks % TimeSpan.FromMinutes(30).Ticks != 0)
-            {
-                ModelState.AddModelError(nameof(model.LocalStart),
-                    "Изберете час, който започва на :00 или :30.");
-            }
-            else if (ClinicTimeZone.IsInvalidTime(localStart) ||
-                     ClinicTimeZone.IsAmbiguousTime(localStart))
-            {
-                ModelState.AddModelError(nameof(model.LocalStart),
-                    "Изберете друг час заради смяната на часовото време.");
-            }
-            else
-            {
-                startsAt = new DateTimeOffset(
-                    TimeZoneInfo.ConvertTimeToUtc(localStart, ClinicTimeZone));
+            startsAt = validation.StartsAt;
 
-                if (startsAt.Value <= DateTimeOffset.UtcNow)
-                {
-                    ModelState.AddModelError(nameof(model.LocalStart),
-                        "Изберете дата и час в бъдещето.");
-                }
+            if (validation.Error is not null)
+            {
+                ModelState.AddModelError(nameof(model.LocalStart), validation.Error);
             }
         }
 
