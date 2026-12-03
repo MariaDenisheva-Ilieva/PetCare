@@ -1,0 +1,65 @@
+name: PetCare tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Run tests and collect coverage
+        run: dotnet test PetCare.sln --configuration Release --collect "XPlat Code Coverage" --results-directory TestResults
+
+      - name: Check PetCare.Services coverage
+        shell: pwsh
+        run: |
+          $report = Get-ChildItem TestResults -Filter 'coverage.cobertura.xml' -Recurse |
+            Select-Object -First 1
+
+          if ($null -eq $report) {
+            throw 'Липсва отчет за покритието.'
+          }
+
+          [xml]$coverage = Get-Content -LiteralPath $report.FullName -Raw
+          $services = $coverage.SelectSingleNode(
+            "/coverage/packages/package[@name='PetCare.Services']"
+          )
+
+          if ($null -eq $services) {
+            throw 'В отчета липсва PetCare.Services.'
+          }
+
+          $rate = [double]::Parse(
+            $services.GetAttribute('line-rate'),
+            [System.Globalization.CultureInfo]::InvariantCulture
+          )
+          $percent = [Math]::Round($rate * 100, 2)
+
+          "Покритие на редовете в PetCare.Services: $percent%" |
+            Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+          if ($rate -lt 0.65) {
+            throw 'Покритието на PetCare.Services е под 65%.'
+          }
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: petcare-coverage
+          path: TestResults/**/coverage.cobertura.xml
+          if-no-files-found: warn
