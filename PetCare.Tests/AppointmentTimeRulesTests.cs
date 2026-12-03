@@ -47,4 +47,17 @@ public class AppointmentTimeRulesTests
         Assert.Null(result.StartsAt);
         Assert.Equal("Изберете дата и час в бъдещето.", result.Error);
     }
+
+    [Theory]
+    [InlineData(3, 28)]
+    [InlineData(10, 31)]
+    public void Validate_RejectsSkippedAndRepeatedLocalTimes(int month, int day)
+    {
+        var localStart = new DateTime(2027, month, day, 3, 30, 0);
+
+        var result = AppointmentTimeRules.Validate(localStart, TestNow);
+
+        Assert.Null(result.StartsAt);
+        Assert.Equal("Изберете друг час заради смяната на часовото време.", result.Error);
+    }
 }
